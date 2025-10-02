@@ -1,0 +1,28 @@
+USE LibraryDB;
+
+-- 1. View for active loans
+CREATE VIEW ActiveLoans AS
+SELECT l.loan_id, b.title, m.name, l.loan_date
+FROM Loans l
+JOIN Books b ON l.book_id = b.book_id
+JOIN Members m ON l.member_id = m.member_id
+WHERE l.status = 'Issued';
+
+-- 2. View for member loan summary
+CREATE VIEW MemberLoanSummary AS
+SELECT m.member_id, m.name, COUNT(l.loan_id) AS total_loans
+FROM Members m
+LEFT JOIN Loans l ON m.member_id = l.member_id
+GROUP BY m.member_id, m.name;
+
+-- 3. View for staff activity (who issued how many books)
+CREATE VIEW StaffActivity AS
+SELECT s.staff_id, s.name, COUNT(l.loan_id) AS issued_books
+FROM Staff s
+LEFT JOIN Loans l ON s.staff_id = l.staff_id
+GROUP BY s.staff_id, s.name;
+
+-- Usage examples:
+SELECT * FROM ActiveLoans;
+SELECT * FROM MemberLoanSummary WHERE total_loans > 1;
+SELECT * FROM StaffActivity ORDER BY issued_books DESC;
